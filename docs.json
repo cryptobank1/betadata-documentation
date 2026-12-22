@@ -25,5 +25,10 @@
       ]},
       {"group": "API reference", "openapi": "openapi.json"}
     ]
+  },
+  "footer": {
+    "socials": {
+      "website": "https://data.betadata.com.ng/"
+    }
   }
 }
