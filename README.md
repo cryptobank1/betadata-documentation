@@ -1,55 +1,26 @@
-# Mintlify Starter Kit
+# BetaData API documentation
 
-Use the starter kit to get your docs deployed and ready to customize.
+Customer-facing documentation for the BetaData API, published with Mintlify. The site is configured for `docs.betadata.com.ng` and is also available at `betadata.mintlify.site` while custom-domain verification completes.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+## Contents
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+- `docs.json` — site navigation, branding, and API reference settings.
+- `openapi.json` — OpenAPI 3.1 description of the public `api/v1` routes.
+- `index.mdx`, `quickstart.mdx`, and `guides/` — integration guidance.
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+The OpenAPI description is based on the PHP handlers in the sibling `Betadata` repository. Check those handlers before changing request fields, response examples, or order behavior. Catalog IDs and prices must come from the live API. Purchase calls use a live NGN wallet, so the API playground is configured to show copyable requests without sending them.
 
-## AI-assisted writing
+## Preview and validate
 
-Set up your AI coding tool to work with Mintlify:
+Install the [Mintlify CLI](https://www.mintlify.com/docs/installation) from its official source, then run these commands in this directory:
 
 ```bash
-npx skills add https://mintlify.com/docs
-```
-
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
-
-See the guides for [Claude Code](https://www.mintlify.com/docs/guides/claude-code), [Codex](https://www.mintlify.com/docs/guides/codex), [Cursor](https://www.mintlify.com/docs/guides/cursor), and [Devin Desktop](https://www.mintlify.com/docs/guides/devin-desktop) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
 mint dev
+mint validate
 ```
 
-View your local preview at `http://localhost:3000`.
+Changes to the default Git branch are deployed by the connected Mintlify GitHub app. Pull requests receive preview deployments.
 
-## Publishing changes
+## Support
 
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+For account and API questions, use the [BetaData support page](https://data.betadata.com.ng/user/support.php).

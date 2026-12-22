@@ -1,0 +1,33 @@
+---
+title: "Purchase lifecycle"
+description: "Track wallet debits, references, transaction IDs, and orders awaiting supplier confirmation."
+---
+
+Every purchase runs against your BetaData wallet. Check `GET /wallet/balance.php` before submitting an order, and fetch the live catalog for its current price.
+
+## References and duplicate orders
+
+Supply a unique `ref` for each intended purchase. The API generates one if you omit it, but a reference you create is easier to reconcile with your own order. A repeated reference returns HTTP `409` with the existing `transaction_id` and `status` when a transaction matches. It does not replay the original success response.
+
+Save both identifiers:
+
+- `reference` is the client reference you supplied.
+- `transaction_id` is the BetaData transaction identifier returned by the API.
+
+## Processing orders
+
+Some data, exam PIN, recharge card, special service, Ratel, Lebara, and marketplace orders can await supplier confirmation. A successful HTTP response can therefore contain `data.status: "processing"`. Treat that as pending, not delivered.
+
+1. Save the response and do not immediately submit another purchase.
+2. Listen for [webhook events](/guides/webhooks) if configured.
+3. Review recent orders with `GET /transactions/index.php`. It supports `limit` (up to 100) and an optional `type` filter.
+4. For verification or CAC, use the dedicated status endpoint with its `request_id`. For marketplace, use the order status action with its numeric `id`.
+5. If an order remains unresolved, contact support with its `transaction_id` and `reference`.
+
+<Warning>
+  The transactions endpoint lists recent transactions; it does not accept a reference lookup parameter. Keep your own mapping between references and returned transaction IDs.
+</Warning>
+
+## Response envelope
+
+Successful calls return `success: true`, a human-readable `message`, and a `data` object. Errors return `success: false` and `message`; some errors also include `data`. [See error handling](/guides/errors).

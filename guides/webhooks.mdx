@@ -1,0 +1,34 @@
+---
+title: "Webhooks"
+description: "Receive transaction events at the webhook URL saved in your API settings."
+---
+
+Set an HTTPS webhook URL on the [API settings page](https://data.betadata.com.ng/user/api-access.php). BetaData sends a JSON `POST` to that URL when a supported API event is dispatched.
+
+```json
+{
+  "event": "data.processing",
+  "data": {
+    "transaction_id": "BD-EXAMPLE-10001",
+    "amount": 500,
+    "timestamp": "2026-12-22T12:00:00+00:00",
+    "network": "MTN",
+    "phone": "08012345678",
+    "plan_id": 123,
+    "plan_name": "Example plan",
+    "status": "processing",
+    "reference": "order-10001"
+  }
+}
+```
+
+The exact `data` fields depend on the service. Purchase events include examples such as `airtime.success`, `data.processing`, `data.success`, `cable.success`, `electricity.success`, `exam.success`, `recharge_card.success`, `betting.success`, `sms.success`, `special.processing`, and `special.success`. Verification and CAC submissions emit `verification.submitted` and `cac.submitted`.
+
+## Handle delivery
+
+- Return a `2xx` response quickly. The API's webhook call has a short timeout.
+- Deduplicate by `event` and `data.transaction_id` or the request identifier where present.
+- Use the saved transaction or request ID to reconcile your records. Treat the API's status response as the source of truth if a webhook is missed.
+- Keep the webhook URL private. The current API webhook payload has no signature header, so do not treat receipt of a webhook alone as proof that an order succeeded.
+
+The API records webhook delivery outcomes, but webhook delivery is not a substitute for checking an unresolved order.

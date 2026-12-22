@@ -1,47 +1,46 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Authenticate, check your wallet, discover a plan, and place a data order."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This walkthrough uses a data purchase. Catalog and balance requests do not debit your wallet; the final purchase does.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
-
-    ```bash inline
-    npm install your-package
-    ```
+  <Step title="Get an API key">
+    [Create an account](https://data.betadata.com.ng/auth/register.php), upgrade to **API User**, then open [API](https://data.betadata.com.ng/user/api-access.php) in your dashboard. Copy your API key and fund your wallet.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  <Step title="Check your wallet">
+    Send the key as a Bearer token:
 
-    ```bash inline
-    your-cli init
+    ```bash
+    curl "https://data.betadata.com.ng/api/v1/wallet/balance.php" \
+      -H "Authorization: Bearer YOUR_API_KEY"
     ```
+
+    A successful response contains `data.balance` and `data.currency` (`NGN`).
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
-
-    ```bash inline
-    your-cli start
+  <Step title="Fetch a current plan">
+    ```bash
+    curl "https://data.betadata.com.ng/api/v1/data/plans.php?network=MTN" \
+      -H "Authorization: Bearer YOUR_API_KEY"
     ```
+
+    Select an item in `data.plans`. Use its numeric `id` as `plan_id` and its `network` in the order. The `price` is for your account tier and can change.
+  </Step>
+  <Step title="Place the order">
+    Replace `PLAN_ID_FROM_CATALOG` with a current numeric ID. Use a fresh reference for each new order.
+
+    ```bash
+    curl "https://data.betadata.com.ng/api/v1/data/buy.php" \
+      -H "Authorization: Bearer YOUR_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"network":"MTN","plan_id":PLAN_ID_FROM_CATALOG,"phone":"08012345678","ref":"order-10001"}'
+    ```
+
+    Save `data.transaction_id`, `data.reference`, and `data.status`. A `processing` status means the supplier has not confirmed delivery yet. [Reconcile the order](/guides/purchase-lifecycle) before attempting another purchase.
   </Step>
 </Steps>
 
-<Check>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Check>
+<Warning>
+  The purchase request is live. It can debit the wallet tied to your key.
+</Warning>

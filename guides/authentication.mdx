@@ -1,0 +1,26 @@
+---
+title: "Authentication"
+description: "Use your API User key as a Bearer token on every authenticated request."
+---
+
+BetaData API v1 accepts active **API User** and **admin** accounts. Create or upgrade your account in the dashboard, then copy its key from [API](https://data.betadata.com.ng/user/api-access.php).
+
+Send the key in the `Authorization` header:
+
+```http
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+```
+
+The API checks that the key belongs to an active eligible account. A missing or invalid key returns HTTP `401`. Most v1 routes require authentication; the API status endpoint at `/api/v1/index.php` is public.
+
+## Keep the key secure
+
+- Send requests from a trusted server. Do not embed the key in browser JavaScript or a mobile app bundle.
+- Store the key in your server's secret store or environment configuration.
+- Use HTTPS. Never place the key in a URL or query string.
+- If a key is exposed, replace it from your account's **API** page before continuing.
+
+## Request bodies
+
+Purchase endpoints accept a JSON object and also support form fields. Use JSON with `Content-Type: application/json` for a consistent integration. Responses are JSON.
