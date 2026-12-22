@@ -3,7 +3,10 @@
   "theme": "mint",
   "name": "BetaData API",
   "colors": {"primary": "#4361EE", "light": "#5B75F2", "dark": "#344BC2"},
-  "favicon": "/favicon.svg",
+  "favicon": {
+    "light": "/images/favicon.png",
+    "dark": "/images/favicon.png"
+  },
   "logo": {"light": "/logo/light.svg", "dark": "/logo/dark.svg"},
   "navbar": {
     "links": [{"label": "Support", "href": "https://data.betadata.com.ng/user/support.php"}],
