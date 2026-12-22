@@ -1,0 +1,28 @@
+---
+title: "Errors and troubleshooting"
+description: "Interpret API errors and recover without creating a duplicate purchase."
+---
+
+Errors use JSON:
+
+```json
+{
+  "success": false,
+  "message": "Insufficient wallet balance."
+}
+```
+
+| HTTP status | Meaning | Recommended action |
+| --- | --- | --- |
+| `401` | API key missing, invalid, or ineligible | Check the Bearer header and account status. |
+| `402` | Wallet balance is insufficient | Fund the wallet and fetch the price again. |
+| `404` | Plan, request, service, or supplier resource unavailable | Refresh the catalog and verify service availability. |
+| `405` | Wrong HTTP method | Use the method shown in the API reference. |
+| `409` | Duplicate reference or conflicting order | Inspect the returned identifiers and reconcile the existing order. |
+| `422` | Invalid or missing input | Correct the field named in `message`. |
+| `500` | Internal debit or server failure | Record the reference and contact support if the order state is unclear. |
+| `503` | Supplier or service failure | Check the transaction before retrying. An order may need manual review. |
+
+Do not retry a purchase merely because a network request timed out. The server might have accepted it before the connection ended. Reconcile the reference and transaction first.
+
+For support, include your client `ref`, BetaData `transaction_id` or `request_id`, endpoint, and approximate time. Never send your API key.

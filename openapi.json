@@ -1,0 +1,3368 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BetaData API",
+    "version": "1.0.0",
+    "description": "Customer-facing BetaData API v1. All monetary amounts are in Nigerian naira (NGN). Enabled services depend on the deployment."
+  },
+  "servers": [
+    {
+      "url": "https://data.betadata.com.ng/api/v1",
+      "description": "BetaData production"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Discovery"
+    },
+    {
+      "name": "Wallet & transactions"
+    },
+    {
+      "name": "Airtime"
+    },
+    {
+      "name": "Data"
+    },
+    {
+      "name": "Cable TV"
+    },
+    {
+      "name": "Electricity"
+    },
+    {
+      "name": "Exam PINs"
+    },
+    {
+      "name": "Recharge cards"
+    },
+    {
+      "name": "Betting"
+    },
+    {
+      "name": "Messaging"
+    },
+    {
+      "name": "Verification & CAC"
+    },
+    {
+      "name": "Marketplace"
+    },
+    {
+      "name": "Special services"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "API key from the BetaData API dashboard."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "description": "BetaData transaction identifier"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount in NGN"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "ISO 8601 timestamp",
+            "format": "date-time"
+          },
+          "reference": {
+            "type": "string",
+            "description": "Your client reference"
+          },
+          "status": {
+            "type": "string",
+            "description": "Order status",
+            "enum": [
+              "success",
+              "processing"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "The request failed. Inspect the HTTP status and message; some errors include data.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "success": false,
+              "message": "Invalid API token."
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/index.php": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "API status",
+        "description": "Public API status and configured service keys.",
+        "operationId": "get_index_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "API version"
+                        },
+                        "base_url": {
+                          "type": "string",
+                          "description": "Configured API base URL"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "service_catalog": {
+                          "type": "string",
+                          "description": "Service catalog route"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/services/index.php": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "List enabled services",
+        "description": "Discover the current base URL, enabled routes, and the complete service registry.",
+        "operationId": "get_services_index_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "base_url": {
+                          "type": "string",
+                          "description": "Configured API base URL"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "Enabled service count"
+                        },
+                        "services": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "catalog_count": {
+                          "type": "integer",
+                          "description": "Total registry count"
+                        },
+                        "all_services": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wallet/balance.php": {
+      "get": {
+        "tags": [
+          "Wallet & transactions"
+        ],
+        "summary": "Get wallet balance",
+        "description": "Read the authenticated account's wallet balance.",
+        "operationId": "get_wallet_balance_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "balance": {
+                          "type": "number",
+                          "description": "Available balance in NGN"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "description": "Currency code",
+                          "enum": [
+                            "NGN"
+                          ]
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/transactions/index.php": {
+      "get": {
+        "tags": [
+          "Wallet & transactions"
+        ],
+        "summary": "List recent transactions",
+        "description": "Returns up to 100 recent transactions. This route does not support lookup by reference.",
+        "operationId": "get_transactions_index_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transactions": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Transaction"
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Number of rows, from 1 to 100.",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional transaction type filter."
+            }
+          }
+        ]
+      }
+    },
+    "/airtime/buy.php": {
+      "post": {
+        "tags": [
+          "Airtime"
+        ],
+        "summary": "Buy airtime",
+        "description": "Sends airtime and debits the wallet. The response includes the face amount and charged amount after any discount.",
+        "operationId": "post_airtime_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction identifier"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Order amount in NGN"
+                        },
+                        "timestamp": {
+                          "type": "string",
+                          "description": "ISO 8601 timestamp",
+                          "format": "date-time"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "network": {
+                          "type": "string",
+                          "description": "Network"
+                        },
+                        "phone": {
+                          "type": "string",
+                          "description": "Nigerian mobile number in local format.",
+                          "example": "08012345678",
+                          "pattern": "^(070|080|081|090|091)[0-9]{8}$"
+                        },
+                        "charged_amount": {
+                          "type": "number",
+                          "description": "Wallet charge after applicable discount"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "network": {
+                    "type": "string",
+                    "description": "Network",
+                    "enum": [
+                      "MTN",
+                      "GLO",
+                      "AIRTEL",
+                      "9MOBILE",
+                      "VITEL"
+                    ]
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Nigerian mobile number in local format.",
+                    "example": "08012345678",
+                    "pattern": "^(070|080|081|090|091)[0-9]{8}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Airtime face amount in NGN",
+                    "exclusiveMinimum": 0
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended purchase. A duplicate returns HTTP 409.",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "network",
+                  "phone",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "network": "MTN",
+                "phone": "08012345678",
+                "amount": 1000,
+                "ref": "airtime-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/plans.php": {
+      "get": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "List data plans",
+        "description": "Fetch active plans and current prices for the authenticated account.",
+        "operationId": "get_data_plans_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Numeric BetaData plan ID to submit as plan_id"
+                              },
+                              "network": {
+                                "type": "string",
+                                "description": "Network"
+                              },
+                              "type": {
+                                "type": "string",
+                                "description": "Plan type"
+                              },
+                              "plan_type": {
+                                "type": "string",
+                                "description": "Plan type"
+                              },
+                              "plan_id": {
+                                "type": "string",
+                                "description": "Supplier-facing plan identifier; do not use as numeric purchase plan_id"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Plan name"
+                              },
+                              "size": {
+                                "type": "string",
+                                "description": "Data allowance"
+                              },
+                              "validity": {
+                                "type": "string",
+                                "description": "Validity period"
+                              },
+                              "price": {
+                                "type": "number",
+                                "description": "Account-specific price in NGN"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "network",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional network filter."
+            }
+          },
+          {
+            "name": "plan_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Plan type filter.",
+              "enum": [
+                "SME",
+                "GIFTING",
+                "CORPORATE",
+                "DIRECT",
+                "AWOOF",
+                "DATA_SHARE"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/data/buy.php": {
+      "post": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "Buy a data plan",
+        "description": "Use the numeric id from the plans catalog. A successful response may have status processing while delivery is confirmed.",
+        "operationId": "post_data_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction identifier"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Order amount in NGN"
+                        },
+                        "timestamp": {
+                          "type": "string",
+                          "description": "ISO 8601 timestamp",
+                          "format": "date-time"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "network": {
+                          "type": "string",
+                          "description": "Network"
+                        },
+                        "phone": {
+                          "type": "string",
+                          "description": "Nigerian mobile number in local format.",
+                          "example": "08012345678",
+                          "pattern": "^(070|080|081|090|091)[0-9]{8}$"
+                        },
+                        "plan_id": {
+                          "type": "integer",
+                          "description": "Numeric plan ID"
+                        },
+                        "plan_name": {
+                          "type": "string",
+                          "description": "Plan name"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "network": {
+                    "type": "string",
+                    "description": "Network from the chosen plan"
+                  },
+                  "plan_id": {
+                    "type": "integer",
+                    "description": "Numeric id returned by GET /data/plans.php"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Nigerian mobile number in local format.",
+                    "example": "08012345678",
+                    "pattern": "^(070|080|081|090|091)[0-9]{8}$"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended purchase. A duplicate returns HTTP 409.",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "network",
+                  "plan_id",
+                  "phone"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "network": "MTN",
+                "plan_id": 123,
+                "phone": "08012345678",
+                "ref": "data-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cable/plans.php": {
+      "get": {
+        "tags": [
+          "Cable TV"
+        ],
+        "summary": "List cable plans",
+        "description": "Fetch active cable plans and account-specific prices.",
+        "operationId": "get_cable_plans_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Numeric plan ID"
+                              },
+                              "provider": {
+                                "type": "string",
+                                "description": "Provider"
+                              },
+                              "plan_id": {
+                                "type": "string",
+                                "description": "Supplier-facing plan identifier"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Plan name"
+                              },
+                              "price": {
+                                "type": "number",
+                                "description": "Price in NGN"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional provider filter.",
+              "enum": [
+                "DSTV",
+                "GOTV",
+                "STARTIMES"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/cable/buy.php": {
+      "post": {
+        "tags": [
+          "Cable TV"
+        ],
+        "summary": "Buy a cable subscription",
+        "description": "Use the numeric catalog plan ID and the customer's smartcard number.",
+        "operationId": "post_cable_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction identifier"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Order amount in NGN"
+                        },
+                        "timestamp": {
+                          "type": "string",
+                          "description": "ISO 8601 timestamp",
+                          "format": "date-time"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "description": "Provider"
+                        },
+                        "smartcard": {
+                          "type": "string",
+                          "description": "Smartcard number"
+                        },
+                        "plan_id": {
+                          "type": "integer",
+                          "description": "Plan ID"
+                        },
+                        "plan_name": {
+                          "type": "string",
+                          "description": "Plan name"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "description": "Cable provider",
+                    "enum": [
+                      "DSTV",
+                      "GOTV",
+                      "STARTIMES"
+                    ]
+                  },
+                  "smartcard_no": {
+                    "type": "string",
+                    "description": "Smartcard number, at least eight characters"
+                  },
+                  "plan_id": {
+                    "type": "integer",
+                    "description": "Numeric catalog plan ID"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended purchase. A duplicate returns HTTP 409.",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "smartcard_no",
+                  "plan_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "provider": "DSTV",
+                "smartcard_no": "1234567890",
+                "plan_id": 123,
+                "ref": "cable-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/electricity/discos.php": {
+      "get": {
+        "tags": [
+          "Electricity"
+        ],
+        "summary": "List electricity distributors",
+        "description": "Fetch active distributors, allowed amounts, and service charges.",
+        "operationId": "get_electricity_discos_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "discos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Database ID"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Name"
+                              },
+                              "short_name": {
+                                "type": "string",
+                                "description": "Short name"
+                              },
+                              "disco_id": {
+                                "type": "string",
+                                "description": "Distributor ID"
+                              },
+                              "min_amount": {
+                                "type": "number",
+                                "description": "Minimum NGN amount"
+                              },
+                              "max_amount": {
+                                "type": "number",
+                                "description": "Maximum NGN amount"
+                              },
+                              "service_charge": {
+                                "type": "number",
+                                "description": "Additional NGN charge"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/electricity/buy.php": {
+      "post": {
+        "tags": [
+          "Electricity"
+        ],
+        "summary": "Pay an electricity bill",
+        "description": "Use a disco_id or short_name from the catalog. Wallet charge includes the service charge.",
+        "operationId": "post_electricity_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction identifier"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Order amount in NGN"
+                        },
+                        "timestamp": {
+                          "type": "string",
+                          "description": "ISO 8601 timestamp",
+                          "format": "date-time"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "disco": {
+                          "type": "string",
+                          "description": "Distributor short name"
+                        },
+                        "meter_number": {
+                          "type": "string",
+                          "description": "Meter number"
+                        },
+                        "meter_type": {
+                          "type": "string",
+                          "description": "Meter type"
+                        },
+                        "token": {
+                          "type": "string",
+                          "description": "Purchased token when applicable"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "disco": {
+                    "type": "string",
+                    "description": "Distributor disco_id or short_name"
+                  },
+                  "meter_no": {
+                    "type": "string",
+                    "description": "Meter number, at least eight characters"
+                  },
+                  "meter_type": {
+                    "type": "string",
+                    "description": "Meter type",
+                    "enum": [
+                      "prepaid",
+                      "postpaid"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Energy purchase amount in NGN",
+                    "exclusiveMinimum": 0
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended purchase. A duplicate returns HTTP 409.",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "disco",
+                  "meter_no",
+                  "meter_type",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "disco": "IKEDC",
+                "meter_no": "12345678901",
+                "meter_type": "prepaid",
+                "amount": 5000,
+                "ref": "power-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exam/plans.php": {
+      "get": {
+        "tags": [
+          "Exam PINs"
+        ],
+        "summary": "List exam PIN plans",
+        "description": "Fetch active exam PIN plans and account-specific prices.",
+        "operationId": "get_exam_plans_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Numeric plan ID"
+                              },
+                              "exam_type": {
+                                "type": "string",
+                                "description": "Exam type"
+                              },
+                              "plan_id": {
+                                "type": "string",
+                                "description": "Supplier plan identifier"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Plan name"
+                              },
+                              "price": {
+                                "type": "number",
+                                "description": "Unit price in NGN"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "exam_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional exam type.",
+              "enum": [
+                "WAEC",
+                "NECO",
+                "NABTEB",
+                "JAMB"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/exam/buy.php": {
+      "post": {
+        "tags": [
+          "Exam PINs"
+        ],
+        "summary": "Buy exam PINs",
+        "description": "Buy 1–5 pins. JAMB permits only one per order. A processing result requires reconciliation before retrying.",
+        "operationId": "post_exam_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction identifier"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Order amount in NGN"
+                        },
+                        "timestamp": {
+                          "type": "string",
+                          "description": "ISO 8601 timestamp",
+                          "format": "date-time"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "exam_type": {
+                          "type": "string",
+                          "description": "Exam type"
+                        },
+                        "pin_id": {
+                          "type": "integer",
+                          "description": "Plan ID"
+                        },
+                        "plan_name": {
+                          "type": "string",
+                          "description": "Plan name"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "description": "Quantity"
+                        },
+                        "pins": {
+                          "type": "array",
+                          "description": "Delivered PINs when successful",
+                          "items": {}
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "exam_type": {
+                    "type": "string",
+                    "description": "Exam type",
+                    "enum": [
+                      "WAEC",
+                      "NECO",
+                      "NABTEB",
+                      "JAMB"
+                    ]
+                  },
+                  "pin_id": {
+                    "type": "integer",
+                    "description": "Optional numeric plan ID; the lowest user-price active plan is chosen when omitted"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "description": "Number of pins, 1–5",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "default": 1
+                  },
+                  "profile_id": {
+                    "type": "string",
+                    "description": "Optional profile ID for applicable JAMB products"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended purchase. A duplicate returns HTTP 409.",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "exam_type"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "exam_type": "WAEC",
+                "pin_id": 123,
+                "quantity": 1,
+                "ref": "exam-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recharge-card/plans.php": {
+      "get": {
+        "tags": [
+          "Recharge cards"
+        ],
+        "summary": "List recharge card plans",
+        "description": "Fetch active denominations and account-specific prices.",
+        "operationId": "get_recharge_card_plans_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Numeric plan ID"
+                              },
+                              "network": {
+                                "type": "string",
+                                "description": "Network"
+                              },
+                              "plan_id": {
+                                "type": "string",
+                                "description": "Supplier identifier"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Plan name"
+                              },
+                              "amount": {
+                                "type": "number",
+                                "description": "Card face value in NGN"
+                              },
+                              "price": {
+                                "type": "number",
+                                "description": "Unit price in NGN"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "network",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional network filter"
+            }
+          }
+        ]
+      }
+    },
+    "/recharge-card/buy.php": {
+      "post": {
+        "tags": [
+          "Recharge cards"
+        ],
+        "summary": "Buy recharge cards",
+        "description": "Buy 1–20 cards using a numeric catalog plan ID. Supplier confirmation can be pending.",
+        "operationId": "post_recharge_card_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction ID"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Wallet charge in NGN"
+                        },
+                        "plan_id": {
+                          "type": "integer",
+                          "description": "Plan ID"
+                        },
+                        "network": {
+                          "type": "string",
+                          "description": "Network"
+                        },
+                        "plan_name": {
+                          "type": "string",
+                          "description": "Plan name"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "description": "Quantity"
+                        },
+                        "pins": {
+                          "type": "array",
+                          "items": {},
+                          "description": "Delivered PINs when successful"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan_id": {
+                    "type": "integer",
+                    "description": "Numeric plan ID"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "description": "Quantity; values outside 1–20 are clamped",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "default": 1
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "plan_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "plan_id": 123,
+                "quantity": 2,
+                "ref": "cards-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/betting/platforms.php": {
+      "get": {
+        "tags": [
+          "Betting"
+        ],
+        "summary": "List betting platforms",
+        "description": "Fetch active betting platforms and each platform's allowed amount and fee.",
+        "operationId": "get_betting_platforms_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "platforms": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Platform ID"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Name"
+                              },
+                              "code": {
+                                "type": "string",
+                                "description": "Code"
+                              },
+                              "provider_code": {
+                                "type": "string",
+                                "description": "Supplier code"
+                              },
+                              "min_amount": {
+                                "type": "number",
+                                "description": "Minimum NGN amount"
+                              },
+                              "max_amount": {
+                                "type": "number",
+                                "description": "Maximum NGN amount"
+                              },
+                              "convenience_fee": {
+                                "type": "number",
+                                "description": "Fee in NGN"
+                              },
+                              "status": {
+                                "type": "string",
+                                "description": "Status"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/betting/fund.php": {
+      "post": {
+        "tags": [
+          "Betting"
+        ],
+        "summary": "Fund a betting wallet",
+        "description": "Identify a platform by platform_id or platform_code. Wallet charge is funded amount plus the convenience fee.",
+        "operationId": "post_betting_fund_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction ID"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Wallet charge in NGN"
+                        },
+                        "platform": {
+                          "type": "string",
+                          "description": "Platform name"
+                        },
+                        "platform_code": {
+                          "type": "string",
+                          "description": "Platform code"
+                        },
+                        "customer_id": {
+                          "type": "string",
+                          "description": "Betting account ID"
+                        },
+                        "funded_amount": {
+                          "type": "number",
+                          "description": "Amount sent to the betting account"
+                        },
+                        "fee": {
+                          "type": "number",
+                          "description": "Convenience fee"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "platform_id": {
+                    "type": "integer",
+                    "description": "Numeric platform ID"
+                  },
+                  "platform_code": {
+                    "type": "string",
+                    "description": "Platform code; alternative to platform_id"
+                  },
+                  "customer_id": {
+                    "type": "string",
+                    "description": "Betting customer account ID, at least three characters"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Funding amount in NGN",
+                    "exclusiveMinimum": 0
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "customer_id",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "platform_id": 1,
+                "customer_id": "12345678",
+                "amount": 1000,
+                "ref": "bet-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sms/send.php": {
+      "post": {
+        "tags": [
+          "Messaging"
+        ],
+        "summary": "Send bulk SMS",
+        "description": "Deduplicates valid Nigerian recipients, up to 1,000 per batch. Charges by message pages and recipient count.",
+        "operationId": "post_sms_send_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction ID"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Order status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Wallet charge in NGN"
+                        },
+                        "sender_name": {
+                          "type": "string",
+                          "description": "Sender name"
+                        },
+                        "recipients": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "description": "Nigerian mobile number in local format",
+                            "example": "08012345678"
+                          }
+                        },
+                        "pages": {
+                          "type": "integer",
+                          "description": "SMS pages per recipient"
+                        },
+                        "total_sms": {
+                          "type": "integer",
+                          "description": "Total billed SMS"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sender_name": {
+                    "type": "string",
+                    "description": "Sender name, up to 11 characters",
+                    "maxLength": 11
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "Message text, up to 960 characters",
+                    "maxLength": 960
+                  },
+                  "recipients": {
+                    "type": "array",
+                    "description": "Recipient phone numbers. A comma, newline, or semicolon separated string is also accepted.",
+                    "items": {
+                      "type": "string",
+                      "description": "Nigerian mobile number in local format",
+                      "example": "08012345678"
+                    }
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference",
+                    "example": "order-10001"
+                  }
+                },
+                "required": [
+                  "sender_name",
+                  "message",
+                  "recipients"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "sender_name": "BetaData",
+                "message": "Your order is ready.",
+                "recipients": [
+                  "08012345678"
+                ],
+                "ref": "sms-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/verification/products.php": {
+      "get": {
+        "tags": [
+          "Verification & CAC"
+        ],
+        "summary": "List verification products",
+        "description": "List verification, print, and JAMB products. Set category=cac for CAC products.",
+        "operationId": "get_verification_products_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "description": "Category"
+                        },
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "type": "string",
+                                "description": "Product slug"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Public name"
+                              },
+                              "category": {
+                                "type": "string",
+                                "description": "Category"
+                              },
+                              "group": {
+                                "type": "string",
+                                "description": "Group"
+                              },
+                              "mode": {
+                                "type": "string",
+                                "description": "Service mode"
+                              },
+                              "price": {
+                                "type": "number",
+                                "description": "Account-specific price in NGN"
+                              },
+                              "status": {
+                                "type": "string",
+                                "description": "Status"
+                              },
+                              "variants": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Product category",
+              "enum": [
+                "verification",
+                "cac"
+              ],
+              "default": "verification"
+            }
+          },
+          {
+            "name": "product_slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional product slug"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional product group, including jamb"
+            }
+          }
+        ]
+      }
+    },
+    "/verification/submit.php": {
+      "post": {
+        "tags": [
+          "Verification & CAC"
+        ],
+        "summary": "Submit a verification request",
+        "description": "Submit a verification, print, or JAMB product. Product-specific input fields vary by slug; inspect product requirements before sending.",
+        "operationId": "post_verification_submit_php",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Request identifier for status checks"
+                        },
+                        "product_slug": {
+                          "type": "string",
+                          "description": "Product slug"
+                        },
+                        "service": {
+                          "type": "string",
+                          "description": "Service name"
+                        },
+                        "category": {
+                          "type": "string",
+                          "description": "Category"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Request status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        },
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "Associated transaction ID"
+                        },
+                        "provider_batch_id": {
+                          "type": "string",
+                          "description": "Supplier batch ID"
+                        },
+                        "provider_request_id": {
+                          "type": "string",
+                          "description": "Supplier request ID"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Submission message"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_slug": {
+                    "type": "string",
+                    "description": "Slug from the verification products catalog"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference",
+                    "example": "order-10001"
+                  },
+                  "variant_key": {
+                    "type": "string",
+                    "description": "Variant key when a product has variants"
+                  }
+                },
+                "required": [
+                  "product_slug"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/verification/status.php": {
+      "get": {
+        "tags": [
+          "Verification & CAC"
+        ],
+        "summary": "Get verification status",
+        "description": "Get a request owned by the authenticated account. Set refresh=1 to ask the supplier for an update.",
+        "operationId": "get_verification_status_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Request ID"
+                        },
+                        "product_slug": {
+                          "type": "string",
+                          "description": "Product slug"
+                        },
+                        "service": {
+                          "type": "string",
+                          "description": "Service name"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        },
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "Transaction ID"
+                        },
+                        "result": {
+                          "type": "string",
+                          "description": "Result text"
+                        },
+                        "admin_note": {
+                          "type": "string",
+                          "description": "Support note"
+                        },
+                        "input": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Creation time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Update time"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Request ID returned by submit"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Set to 1 for a supplier refresh",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/cac/products.php": {
+      "get": {
+        "tags": [
+          "Verification & CAC"
+        ],
+        "summary": "List CAC products",
+        "description": "CAC-specific alias for the verification catalog with category=cac.",
+        "operationId": "get_cac_products_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "description": "cac"
+                        },
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "product_slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Optional CAC product slug"
+            }
+          }
+        ]
+      }
+    },
+    "/cac/submit.php": {
+      "post": {
+        "tags": [
+          "Verification & CAC"
+        ],
+        "summary": "Submit a CAC request",
+        "description": "Submit a CAC product and its product-specific required fields. Returns a request_id.",
+        "operationId": "post_cac_submit_php",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Request ID"
+                        },
+                        "product_slug": {
+                          "type": "string",
+                          "description": "Product slug"
+                        },
+                        "service": {
+                          "type": "string",
+                          "description": "Service name"
+                        },
+                        "category": {
+                          "type": "string",
+                          "description": "cac"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Request status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        },
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "Transaction ID"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Submission message"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_slug": {
+                    "type": "string",
+                    "description": "CAC product slug"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference",
+                    "example": "order-10001"
+                  },
+                  "variant_key": {
+                    "type": "string",
+                    "description": "Variant key when applicable"
+                  }
+                },
+                "required": [
+                  "product_slug"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cac/status.php": {
+      "get": {
+        "tags": [
+          "Verification & CAC"
+        ],
+        "summary": "Get CAC request status",
+        "description": "Get a CAC request owned by the authenticated account.",
+        "operationId": "get_cac_status_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Request ID"
+                        },
+                        "product_slug": {
+                          "type": "string",
+                          "description": "Product slug"
+                        },
+                        "service": {
+                          "type": "string",
+                          "description": "Service name"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Status"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        },
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "Transaction ID"
+                        },
+                        "result": {
+                          "type": "string",
+                          "description": "Result text"
+                        },
+                        "admin_note": {
+                          "type": "string",
+                          "description": "Support note"
+                        },
+                        "input": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Creation time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Update time"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Request ID returned by submit"
+            }
+          }
+        ]
+      }
+    },
+    "/special/plans.php": {
+      "get": {
+        "tags": [
+          "Special services"
+        ],
+        "summary": "List special service plans",
+        "description": "Fetch active account-specific plans for one enabled special service.",
+        "operationId": "get_special_plans_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "Numeric plan ID"
+                              },
+                              "plan_name": {
+                                "type": "string",
+                                "description": "Plan name"
+                              },
+                              "network": {
+                                "type": "string",
+                                "description": "Network for card products"
+                              },
+                              "price": {
+                                "type": "number",
+                                "description": "Account-specific price in NGN"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "service",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Special service key",
+              "enum": [
+                "smile",
+                "alpha",
+                "kirani",
+                "prime_ls",
+                "smile_email",
+                "kirani_client",
+                "data_card",
+                "recharge_card"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/special/buy.php": {
+      "post": {
+        "tags": [
+          "Special services"
+        ],
+        "summary": "Buy a special service",
+        "description": "Requirements depend on service. Card services require quantity (1–20) and card_name. Smile needs account_type. Kirani Client requires personal details. A response may be processing.",
+        "operationId": "post_special_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction ID"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "success or processing"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        },
+                        "pins": {
+                          "type": "array",
+                          "items": {},
+                          "description": "Card PINs if returned"
+                        },
+                        "details": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "description": "Supplier details if returned"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "description": "Enabled special service key",
+                    "enum": [
+                      "smile",
+                      "alpha",
+                      "kirani",
+                      "prime_ls",
+                      "smile_email",
+                      "kirani_client",
+                      "data_card",
+                      "recharge_card"
+                    ]
+                  },
+                  "plan_id": {
+                    "type": "integer",
+                    "description": "Numeric ID from special plans"
+                  },
+                  "account_type": {
+                    "type": "string",
+                    "description": "For Smile: PhoneNumber or AccountNumber"
+                  },
+                  "account_value": {
+                    "type": "string",
+                    "description": "Phone or account identifier for applicable services"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "description": "Cards to create, 1–20; required for card services"
+                  },
+                  "card_name": {
+                    "type": "string",
+                    "description": "Printed card name; required for card services"
+                  },
+                  "full_name": {
+                    "type": "string",
+                    "description": "Kirani Client full name"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Kirani Client email"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Kirani Client phone"
+                  },
+                  "address": {
+                    "type": "string",
+                    "description": "Kirani Client address"
+                  },
+                  "nin": {
+                    "type": "string",
+                    "description": "Kirani Client 11-digit NIN"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "Kirani Client currency"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended order"
+                  }
+                },
+                "required": [
+                  "service",
+                  "plan_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ratel/products.php": {
+      "get": {
+        "tags": [
+          "Special services"
+        ],
+        "summary": "List Ratel products",
+        "description": "Returns either account-tier plans or caller/SIM pricing and availability, depending on the active supplier.",
+        "operationId": "get_ratel_products_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "description": "plans when plan-based supplier is active"
+                        },
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "caller_minimum": {
+                          "type": "number",
+                          "description": "Minimum caller amount in NGN"
+                        },
+                        "caller_fee": {
+                          "type": "number",
+                          "description": "Caller fee in NGN"
+                        },
+                        "caller_markup": {
+                          "type": "number",
+                          "description": "Additional markup in NGN"
+                        },
+                        "sim_price": {
+                          "type": "number",
+                          "description": "SIM price in NGN"
+                        },
+                        "caller_available": {
+                          "type": "boolean"
+                        },
+                        "sim_available": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/ratel/buy.php": {
+      "post": {
+        "tags": [
+          "Special services"
+        ],
+        "summary": "Buy a Ratel product",
+        "description": "With plan-based supply, send phone and plan_id. Otherwise send product=caller with phone and amount, or product=sim. Orders can be processing.",
+        "operationId": "post_ratel_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction ID"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "success or processing"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        },
+                        "email": {
+                          "type": "string",
+                          "description": "SIM email when delivered"
+                        },
+                        "password": {
+                          "type": "string",
+                          "description": "SIM password when delivered"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "type": "string",
+                    "description": "For direct supplier: caller or sim",
+                    "enum": [
+                      "caller",
+                      "sim"
+                    ]
+                  },
+                  "plan_id": {
+                    "type": "integer",
+                    "description": "Plan ID for plan-based supply"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Nigerian mobile number"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Caller amount, 500–100000 NGN"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended order"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "product": "caller",
+                "phone": "08012345678",
+                "amount": 500,
+                "ref": "ratel-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lebara/buy.php": {
+      "post": {
+        "tags": [
+          "Special services"
+        ],
+        "summary": "Buy Lebara airtime",
+        "description": "Accepts a valid Nigerian phone and 50–100000 NGN. The initial response reports processing.",
+        "operationId": "post_lebara_buy_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "transaction_id": {
+                          "type": "string",
+                          "description": "BetaData transaction ID"
+                        },
+                        "reference": {
+                          "type": "string",
+                          "description": "Client reference"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "success or processing"
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "Charge in NGN"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "description": "Nigerian mobile number"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "Airtime amount in NGN",
+                    "minimum": 50,
+                    "maximum": 100000
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Unique client reference for one intended order"
+                  }
+                },
+                "required": [
+                  "phone",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "phone": "08012345678",
+                "amount": 500,
+                "ref": "lebara-10001"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/marketplace/index.php": {
+      "get": {
+        "tags": [
+          "Marketplace"
+        ],
+        "summary": "Browse marketplace orders and products",
+        "description": "Use action=products (default) with a service key, action=history for your orders, or action=status with a numeric id. Response data varies by action.",
+        "operationId": "get_marketplace_index_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "orders": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "order": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Requested action",
+              "enum": [
+                "products",
+                "history",
+                "status"
+              ],
+              "default": "products"
+            }
+          },
+          {
+            "name": "service",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Required for products",
+              "enum": [
+                "virtual_numbers",
+                "temporary_email",
+                "esim",
+                "social_boosting",
+                "gift_card"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Numeric order ID for status"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Marketplace"
+        ],
+        "summary": "Place a marketplace order",
+        "description": "Use action=purchase and an enabled service key. Keep request_key stable for one intended order. The response data varies by product.",
+        "operationId": "post_marketplace_index_php",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Order outcome"
+                        },
+                        "order": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Set to purchase",
+              "enum": [
+                "purchase"
+              ]
+            }
+          },
+          {
+            "name": "service",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Marketplace service key",
+              "enum": [
+                "virtual_numbers",
+                "temporary_email",
+                "esim",
+                "social_boosting",
+                "gift_card"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "integer",
+                    "description": "Numeric product ID"
+                  },
+                  "target": {
+                    "type": "string",
+                    "description": "Destination or account target"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "description": "Quantity",
+                    "minimum": 1,
+                    "default": 1
+                  },
+                  "request_key": {
+                    "type": "string",
+                    "description": "Idempotency key for one intended order"
+                  }
+                },
+                "required": [
+                  "product_id",
+                  "target",
+                  "request_key"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "product_id": 123,
+                "target": "customer@example.com",
+                "quantity": 1,
+                "request_key": "market-10001"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+---
+title: "Advanced services"
+description: "Integrate verification, CAC, marketplace, and supplier-dependent services."
+---
+
+These services are available only when enabled on your deployment. Discover them with `GET /services/index.php`.
+
+## Verification, JAMB, and CAC
+
+Fetch products from `GET /verification/products.php`. Use `group=jamb` to discover JAMB offerings, or `category=cac` for CAC products. `GET /cac/products.php` is a CAC-specific alias.
+
+Submit verification and JAMB work to `POST /verification/submit.php`; submit CAC work to `POST /cac/submit.php`. Send the selected `product_slug` plus the product-specific fields your service requires. The response returns a `request_id`. Use `GET /verification/status.php?request_id=...` or `GET /cac/status.php?request_id=...` to follow it. Verification status also accepts `refresh=1` to ask the supplier for an update.
+
+## Marketplace
+
+The marketplace route uses an `action` query parameter:
+
+| Action | Method | Purpose |
+| --- | --- | --- |
+| `products` | GET | List products for a supported service. |
+| `purchase` | POST | Order a product using `product_id`, `target`, `quantity`, and `request_key`. |
+| `history` | GET | List your orders. |
+| `status` | GET | Fetch one order by numeric `id`. |
+
+Supported service keys include `virtual_numbers`, `temporary_email`, `esim`, `social_boosting`, and `gift_card`, subject to deployment availability. The purchase `request_key` is the marketplace's idempotency key; keep it stable when reconciling one intended order.
+
+## Special supplier services
+
+`GET /special/plans.php` and `POST /special/buy.php` cover enabled Smile, Alpha, Kirani, Prime LS, Smile Email, Kirani Client, data card, and recharge card offerings. Required account details vary by service. Ratel has its own products and purchase routes; Lebara accepts airtime orders and initially reports `processing`.
+
+Use the catalog and the endpoint reference for accepted fields. Preserve responses from orders that are still `processing` and reconcile before trying again.

@@ -1,0 +1,32 @@
+---
+title: "Catalogs and pricing"
+description: "Discover enabled services and fetch account-specific prices before each order."
+---
+
+Begin with `GET /services/index.php`. Its `data.services` object lists enabled service routes. `data.all_services` describes the full site registry with a status such as `available`, `disabled`, `web_only`, or `coming_soon`.
+
+<Note>
+  A documented route can be disabled on a particular deployment. Check the service catalog before showing it in your product.
+</Note>
+
+## Use catalog IDs
+
+Fetch the relevant catalog before checkout:
+
+| Service | Catalog endpoint | Value used for purchase |
+| --- | --- | --- |
+| Data | `GET /data/plans.php` | `data.plans[].id` as `plan_id` |
+| Cable TV | `GET /cable/plans.php` | `data.plans[].id` as `plan_id` |
+| Exam PINs | `GET /exam/plans.php` | `data.plans[].id` as `pin_id` |
+| Recharge cards | `GET /recharge-card/plans.php` | `data.plans[].id` as `plan_id` |
+| Electricity | `GET /electricity/discos.php` | `disco_id` or `short_name` as `disco` |
+| Betting | `GET /betting/platforms.php` | `id` or `code` |
+| Verification and CAC | `GET /verification/products.php` or `GET /cac/products.php` | `slug` as `product_slug` |
+| Special services | `GET /special/plans.php?service=smile` | `plans[].id` as `plan_id` |
+| Marketplace | `GET /marketplace/index.php?action=products&service=esim` | Product ID as `product_id` |
+
+Use the numeric catalog `id` for a purchase where a numeric plan ID is requested. Supplier-facing `plan_id` values in some catalog responses are informational and are not interchangeable with the numeric ID.
+
+## Prices and charges
+
+Catalog prices reflect the authenticated account tier at the time of the request. Refresh them before presenting a final amount. Airtime may charge a discounted amount; electricity adds the disco's `service_charge`; betting adds a `convenience_fee`. The purchase response gives the final charge where supported.

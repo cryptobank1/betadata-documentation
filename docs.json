@@ -1,73 +1,26 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "version": 2,
-  "name": "Mintlify Starter Kit",
-  "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
-  },
+  "name": "BetaData API",
+  "colors": {"primary": "#4361EE", "light": "#5B75F2", "dark": "#344BC2"},
   "favicon": "/favicon.svg",
+  "logo": {"light": "/logo/light.svg", "dark": "/logo/dark.svg"},
+  "navbar": {
+    "links": [{"label": "Support", "href": "https://data.betadata.com.ng/user/support.php"}],
+    "primary": {"type": "button", "label": "Dashboard", "href": "https://data.betadata.com.ng/user/dashboard.php"}
+  },
+  "api": {
+    "playground": {"display": "simple"},
+    "examples": {"languages": ["bash", "javascript", "python"]}
+  },
   "navigation": {
     "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:support@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+      {"group": "Start here", "pages": ["index", "quickstart", "guides/authentication"]},
+      {"group": "Integration guides", "pages": [
+        "guides/catalogs-and-pricing", "guides/purchase-lifecycle",
+        "guides/webhooks", "guides/errors", "guides/advanced-services"
+      ]},
+      {"group": "API reference", "openapi": "openapi.json"}
     ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
   }
 }
